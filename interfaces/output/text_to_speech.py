@@ -52,22 +52,28 @@ class TextToSpeech:
         try:
             if self.use_elevenlabs:
                 # --- Mode ElevenLabs (voix ultra-réaliste) ---
-                
-                # On appelle l'API de synthèse vocale d'ElevenLabs v2
-                # La méthode "convert" renvoie un générateur d'octets audio (bytes)
-                audio_iterator = self.eleven_client.text_to_speech.convert(
-                    text=text,
-                    voice_id=self.voice_id,
-                    # Ce modèle supporte le français avec un accent natif
-                    model_id="eleven_multilingual_v2",
-                    output_format="mp3_44100_128"
-                )
-                
-                # On écrit tous les morceaux d'audio dans un fichier mp3
-                with open(temp_file, "wb") as f:
-                    for chunk in audio_iterator:
-                        f.write(chunk)
-                        
+                try:
+                    # On appelle l'API de synthèse vocale d'ElevenLabs v2
+                    # La méthode "convert" renvoie un générateur d'octets audio (bytes)
+                    audio_iterator = self.eleven_client.text_to_speech.convert(
+                        text=text,
+                        voice_id=self.voice_id,
+                        # Ce modèle supporte le français avec un accent natif
+                        model_id="eleven_multilingual_v2",
+                        output_format="mp3_44100_128"
+                    )
+
+                    # On écrit tous les morceaux d'audio dans un fichier mp3
+                    with open(temp_file, "wb") as f:
+                        for chunk in audio_iterator:
+                            f.write(chunk)
+
+                except Exception as elevenlabs_error:
+                    logger.warning(
+                        f"ElevenLabs indisponible, bascule vers Google TTS : {elevenlabs_error}"
+                    )
+                    tts = gTTS(text=text, lang=self.lang)
+                    tts.save(temp_file)
             else:
                 # --- Mode Google TTS (gratuit, standard) ---
                 tts = gTTS(text=text, lang=self.lang)
