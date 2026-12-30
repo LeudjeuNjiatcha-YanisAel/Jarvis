@@ -1,7 +1,12 @@
 from gtts import gTTS
-import pygame
 import os
 import time
+
+# Cache le message "Hello from pygame community" avant l'import de pygame.
+os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
+
+import pygame
+
 from utils.logger import setup_logger
 # On importe la configuration pour lire la clé ElevenLabs
 from core.config import Config
@@ -12,9 +17,6 @@ class TextToSpeech:
     def __init__(self, lang: str = 'fr'):
         # Langue de Jarvis (Français par défaut)
         self.lang = lang
-        
-        # On cache le message "Hello from pygame community" dans le terminal
-        os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
         
         # On initialise le lecteur audio
         pygame.mixer.init()
